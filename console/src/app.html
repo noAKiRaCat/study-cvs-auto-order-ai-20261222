@@ -1,0 +1,731 @@
+@if (mobile) {
+  <div class="veil mobile" (click)="close()"></div>
+}
+<aside [class.visible]="mobile">
+  <div class="brand"><img src="mark.svg" alt="" />Mise<span>Flow</span></div>
+  <nav>
+    @for (p of pages; track p[0]; let i = $index) {
+      @if (i === 0 || i === 4) {
+        <p>{{ i === 0 ? '门店运营' : '分析与系统' }}</p>
+      }
+      <a [href]="'#' + p[0]" [class.active]="page === i" (click)="close()"
+        ><ico [name]="p[2]" />{{ p[1] }}
+        @if (i === 3 && drafts) {
+          <b>{{ drafts }}</b>
+        }
+      </a>
+    }
+  </nav>
+  <div class="sideBottom">
+    <img src="shop.svg" class="shopArt" alt="" />
+    <button class="source" (click)="dialog = 'source'">
+      <i [class.off]="error"></i>{{ ctx?.mode === 'replay' ? '本地回放模式' : 'PostgreSQL 模式'
+      }}<ico name="CircleHelp" />
+    </button>
+  </div>
+</aside>
+<main>
+  <header>
+    <button class="mobile iconBtn" aria-label="打开导航" (click)="mobile = true">
+      <ico name="Menu" />
+    </button>
+    <h1>{{ title }}</h1>
+    <div class="toolbar">
+      @if (ctx) {
+        @if (page !== 5) {
+          <label class="control"
+            ><ico name="Store" />
+            <select
+              aria-label="选择门店"
+              [ngModel]="page === 2 ? store || 1 : store"
+              (ngModelChange)="store = $event; onStore()"
+            >
+              @if (page !== 2) {
+                <option [ngValue]="0">全部门店</option>
+              }
+              @for (s of stores; track s.store_id) {
+                <option [ngValue]="+s.store_id">{{ s.store_name }}</option>
+              }</select
+            ><ico name="ChevronDown"
+          /></label>
+        }
+        @if (page <= 1) {
+          <label class="control date" title="选择统计截止日"
+            ><ico name="CalendarDays" />{{ daily.length ? currentPeriod : end }}
+            <input
+              aria-label="统计截止日"
+              type="date"
+              [min]="ctx.dates[0]"
+              [max]="ctx.dates.at(-1)"
+              [ngModel]="end"
+              (ngModelChange)="end = $event || end; load()" /><ico name="ChevronDown"
+          /></label>
+        }
+        @if (page === 3) {
+          <label class="control"
+            ><ico name="CalendarDays" /><select
+              aria-label="发注日期"
+              [(ngModel)]="day"
+              (ngModelChange)="changeDay()"
+            >
+              @for (d of ctx.order_dates; track d) {
+                <option [value]="d">{{ d }}</option>
+              }</select
+            ><ico name="ChevronDown"
+          /></label>
+        }
+        @if (page === 2 || page === 4) {
+          <div class="segments">
+            @for (n of [7, 14, 30, 90]; track n) {
+              <button [class.on]="horizon === n" (click)="setRange(n)">{{ n }} 天</button>
+            }
+          </div>
+        }
+        @if (page === 5) {
+          <label class="tick"><input type="checkbox" [(ngModel)]="auto" />每 15 秒刷新</label>
+        }
+      }
+      <button
+        class="iconBtn"
+        aria-label="刷新数据"
+        title="刷新数据"
+        (click)="refresh()"
+        [disabled]="loading || saving"
+      >
+        <ico name="RefreshCw" [class.spin]="loading" />
+      </button>
+    </div>
+  </header>
+  @if (error) {
+    <div class="error">
+      <ico name="TriangleAlert" />{{ error }}<button class="link" (click)="refresh()">重试</button>
+    </div>
+  }
+  @if (loading) {
+    <div class="loading"></div>
+  }
+  @if (ctx && !error) {
+    @if (page === 0 || page === 1) {
+      @if (page === 1) {
+        <div class="row filter">
+          <label class="control"
+            ><ico name="Box" />
+            <select aria-label="选择库存商品" [(ngModel)]="filterProduct" (ngModelChange)="load()">
+              <option [ngValue]="0">全部商品</option>
+              @for (p of products; track p.product_id) {
+                <option [ngValue]="+p.product_id">{{ p.product_name }}</option>
+              }</select
+            ><ico name="ChevronDown"
+          /></label>
+          <button class="secondary" (click)="export(daily, 'sales-' + end)">
+            <ico name="Download" />导出每日趋势
+          </button>
+        </div>
+      }
+      <section class="metrics">
+        @for (m of metrics; track m.title; let i = $index) {
+          <article class="metric panel" [style.--accent]="m.color">
+            <div class="metricLabel">
+              <span class="symbol"><ico [name]="m.icon" /></span>{{ m.title }}
+            </div>
+            <strong>{{ m.amount }}</strong>
+            <div class="delta">
+              @if (m.delta !== null) {
+                <span [class.bad]="i === 3 ? m.delta > 0 : m.delta < 0"
+                  ><ico [name]="m.delta >= 0 ? 'ArrowUpRight' : 'ArrowDownRight'" />{{
+                    pct(abs(m.delta))
+                  }}</span
+                >
+                较上期
+              } @else {
+                上期数据不足
+              }
+            </div>
+            <plot class="spark" [options]="m.plot" />
+          </article>
+        }
+      </section>
+      <div [class.split]="page === 0">
+        <article class="panel chartPanel">
+          <div class="row">
+            <h2>销售与库存趋势 <small>件</small></h2>
+            <div class="segments">
+              @for (n of page === 0 ? [7, 14, 30] : [7, 14, 30, 90]; track n) {
+                <button [class.on]="range === n" (click)="setRange(n)">{{ n }} 天</button>
+              }
+            </div>
+          </div>
+          <plot class="trend" [class.tall]="page === 1" [options]="chart" />
+        </article>
+        @if (page === 0) {
+          <article class="panel category">
+            <div class="row">
+              <h2>品类销售占比</h2>
+              <span class="muted">按销量</span>
+            </div>
+            <div class="mix">
+              <div class="ring">
+                <plot [options]="ring" />
+                <div>
+                  <strong>{{ num(mixTotal) }}</strong
+                  ><span>总销量 · 件</span>
+                </div>
+              </div>
+              <div class="legend">
+                @for (c of mix; track c.name; let i = $index) {
+                  <div>
+                    <i [style.background]="colors[i]"></i>{{ c.name }}<b>{{ pct(c.value / mixTotal) }}</b>
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+    @if (page === 0) {
+      <div class="split bottom">
+        <article class="panel tablePanel">
+          <div class="row">
+            <h2>
+              待审核发注 <span class="count">{{ drafts }}</span><small>{{ day }}</small>
+            </h2>
+            <button class="link" (click)="nav(3)">查看全部<ico name="ArrowRight" /></button>
+          </div>
+          <div class="scroll">
+            <table class="preview">
+              <thead>
+                <tr>
+                  <th>商品名称</th>
+                  <th>门店</th>
+                  <th>规则量</th>
+                  <th>AI 建议</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of preview; track o.store_id + '-' + o.product_id) {
+                  <tr>
+                    <td>
+                      <span class="product"
+                        ><img [src]="productIcon(o.product_id) + '.svg'" alt="" />{{
+                          product(o.product_id).product_name
+                        }}</span
+                      >
+                    </td>
+                    <td>{{ shop(o.store_id) }}</td>
+                    <td>{{ o.rule_based_qty }}</td>
+                    <td class="em">{{ o.ai_recommended_qty }}</td>
+                    <td><button class="light" (click)="details(o)">审核</button></td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="empty">当前门店没有待审核发注</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel activity">
+          <div class="row">
+            <h2>Batch 运行动态</h2>
+            <button class="link" (click)="nav(5)">全部记录<ico name="ArrowRight" /></button>
+          </div>
+          @for (j of jobs.slice(0, 4); track j.job_execution_id) {
+            <button class="jobItem" (click)="showJob(j)">
+              <span class="symbol" [class.blue]="j.job_name === 'dailySalesJob'">
+                <ico [name]="j.job_name === 'dailySalesJob' ? 'Database' : 'Sparkles'"
+              /></span>
+              <span
+                >{{ jobName(j)
+                }}<small
+                  >{{ j.started_at.slice(5, 16).replace('T', ' ') }} · {{ j.duration_ms ?? '—' }} ms</small
+                ></span
+              >
+              <span [class]="'status ' + j.status">{{ status[j.status] }}</span>
+            </button>
+          } @empty {
+            <div class="empty">暂无运行记录</div>
+          }
+        </article>
+      </div>
+    }
+    @if (page === 1) {
+      <article class="panel tablePanel">
+        <div class="row">
+          <h2>商品库存明细</h2>
+          <span class="muted">{{ total }} 个 SKU</span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>商品</th>
+                <th>品类</th>
+                <th>累计销量</th>
+                <th>期末结余</th>
+                <th>累计废弃</th>
+                <th>缺货率</th>
+                <th>销售额</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of slice(stock); track row.product_id) {
+                <tr>
+                  <td>
+                    <span class="product"
+                      ><img [src]="productIcon(row.product_id) + '.svg'" alt="" />{{
+                        product(row.product_id).product_name
+                      }}</span
+                    >
+                  </td>
+                  <td>{{ category[row.category] }}</td>
+                  <td>{{ num(row.sold) }}</td>
+                  <td>{{ num(row.closing) }}</td>
+                  <td>{{ num(row.waste) }}</td>
+                  <td>{{ pct(row.stockout_rate) }}</td>
+                  <td>{{ money(row.revenue) }}</td>
+                  <td>
+                    <button class="link" (click)="sku = row.product_id; nav(2)">
+                      查看预测<ico name="ChevronRight" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+    @if (page === 2) {
+      <div class="row filter">
+        <label class="control"
+          ><ico name="Box" /><select aria-label="选择预测商品" [(ngModel)]="sku" (ngModelChange)="load()">
+            @for (p of products; track p.product_id) {
+              <option [ngValue]="+p.product_id">{{ p.product_name }}</option>
+            }</select
+          ><ico name="ChevronDown"
+        /></label>
+        <span class="muted">历史回测模型训练至 {{ ctx.period?.trained_through }}</span>
+      </div>
+      @if (forecast) {
+        <section class="metrics">
+          <article class="panel kpi tint">
+            <span>次日预测 · {{ forecast.day }}</span
+            ><strong>{{ num(forecast.ai_predicted_sales) }} 件</strong>
+          </article>
+          <article class="panel kpi">
+            <span>近 7 天平均销量</span><strong>{{ num(forecast.avg_7) }} 件</strong>
+          </article>
+          <article class="panel kpi">
+            <span>当前结余库存</span><strong>{{ forecast.closing_stock }} 件</strong>
+          </article>
+          <article class="panel kpi">
+            <span>回测平均绝对误差</span><strong>{{ num(mae) }} 件</strong>
+          </article>
+        </section>
+        <article class="panel chartPanel">
+          <div class="row">
+            <h2>单品 AI 预测曲线</h2>
+            <span class="muted">{{ shop(store || 1) }} · {{ forecast.product_name }}</span>
+          </div>
+          <plot class="trend tall" [options]="chart" />
+          <p class="foot">
+            最后一个点为 T+1 预测，使用截至 {{ forecast.model }} 的可用模型。历史区间为留出集的逐日预测。
+          </p>
+        </article>
+        <article class="panel callout">
+          <span class="symbol"><ico name="Sparkles" /></span>
+          <div>
+            <h2>预测解读</h2>
+            <p>
+              {{ forecast.reason || '预计销量波动未触发异常阈值。' }} 近 7 天缺货率为
+              {{ pct(forecast.stockout_rate_7) }}，保质期 {{ forecast.shelf_life_days }} 天。
+            </p>
+          </div>
+          <button class="secondary" (click)="reviewProduct()">发注审核<ico name="ArrowRight" /></button>
+        </article>
+      }
+    }
+    @if (page === 3) {
+      <article class="panel tablePanel">
+        <div class="row filters">
+          <div class="tabs">
+            @for (key of ['ALL', 'DRAFT', 'APPROVED']; track key) {
+              <button [class.on]="tab === key" (click)="chooseTab(key)">
+                {{ status[key] || '全部' }}
+                {{ key === 'ALL' ? scope.length : key === 'DRAFT' ? drafts : scope.length - drafts }}
+              </button>
+            }
+          </div>
+          <label class="control search"
+            ><ico name="Search" /><input
+              placeholder="搜索商品、门店或编号"
+              [(ngModel)]="query"
+              (ngModelChange)="index = 0"
+          /></label>
+        </div>
+        <div class="row actionbar">
+          <span>已选 {{ selected.length }} 条</span>
+          <div class="actions">
+            <button
+              class="secondary"
+              (click)="export(filtered, 'orders-' + day)"
+              title="导出已保存的发注单"
+            >
+              <ico name="Download" />导出
+            </button>
+            <button class="primary" [disabled]="!selected.length || saving" (click)="dialog = 'batch'">
+              <ico name="Check" />批量批准
+            </button>
+          </div>
+        </div>
+        <div class="scroll">
+          <table class="orders">
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    aria-label="选择全部筛选结果"
+                    type="checkbox"
+                    [checked]="allChecked"
+                    (change)="checkAll($any($event.target).checked)"
+                  />
+                </th>
+                <th>商品名称</th>
+                <th>门店</th>
+                <th>规则量</th>
+                <th>预测销量</th>
+                <th>AI 建议</th>
+                <th>最终发注量</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of slice(filtered); track o.store_id + '-' + o.product_id) {
+                <tr>
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label="选择发注"
+                      [disabled]="o.status !== 'DRAFT'"
+                      [(ngModel)]="o.selected"
+                    />
+                  </td>
+                  <td>
+                    <button class="product" (click)="details(o)">
+                      <img [src]="productIcon(o.product_id) + '.svg'" alt="" />{{
+                        product(o.product_id).product_name
+                      }}
+                    </button>
+                  </td>
+                  <td>{{ shop(o.store_id) }}</td>
+                  <td>{{ o.rule_based_qty }}</td>
+                  <td>{{ num(o.ai_predicted_sales) }}</td>
+                  <td class="em">{{ o.ai_recommended_qty }}</td>
+                  <td>
+                    @if (o.status === 'DRAFT') {
+                      <input
+                        aria-label="最终发注量"
+                        class="qty"
+                        type="number"
+                        min="0"
+                        [(ngModel)]="o.qty"
+                        [disabled]="saving"
+                      />
+                    } @else {
+                      <b>{{ o.human_final_qty }}</b>
+                    }
+                  </td>
+                  <td>
+                    <span [class]="'status ' + o.status">{{ status[o.status] }}</span>
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <button class="link" (click)="details(o)">详情</button>
+                      @if (o.status === 'DRAFT') {
+                        <button class="link" [disabled]="saving" (click)="submit([o], 'save')">保存</button>
+                        <button class="light" [disabled]="saving" (click)="submit([o], 'approve')">
+                          批准
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9" class="empty">没有匹配的发注记录</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+    @if (page === 4) {
+      <div class="row filter">
+        <div class="actions">
+          <span class="muted">本期 AI 增量投入</span
+          ><label class="control"
+            ><span>¥</span>
+            <input
+              type="number"
+              min="0"
+              aria-label="AI 增量投入"
+              [(ngModel)]="fee"
+              (keydown.enter)="load()"
+          /></label>
+          <button class="primary" (click)="load()">计算 ROI</button>
+        </div>
+        <button class="link" (click)="dialog = 'method'"><ico name="CircleHelp" />回放与指标口径</button>
+      </div>
+      @if (comparison; as c) {
+        <section class="metrics">
+          <article class="panel kpi">
+            <span>Rule 总成本</span><strong>{{ money(c.policy.Rule.total) }}</strong>
+          </article>
+          <article class="panel kpi">
+            <span>AI 总成本（含投入）</span><strong>{{ money(c.policy.AI.total) }}</strong>
+          </article>
+          <article class="panel kpi">
+            <span>净节省</span><strong>{{ money(c.net) }}</strong>
+          </article>
+          <article class="panel kpi tint">
+            <span>增量投资回报率 ROI</span><strong>{{ c.roi === null ? '—' : pct(c.roi) }}</strong>
+          </article>
+        </section>
+        <div class="split">
+          <article class="panel chartPanel">
+            <h2>每日损失趋势 <small>日元</small></h2>
+            <plot class="trend" [options]="chart" />
+          </article>
+          <article class="panel chartPanel">
+            <h2>总成本构成 <small>日元</small></h2>
+            <plot class="trend" [options]="costChart" />
+          </article>
+        </div>
+        <article class="panel tablePanel">
+          <div class="row">
+            <h2>策略回放明细</h2>
+            <span class="muted">{{ c.daily[0].day }} 至 {{ c.daily.at(-1).day }}</span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>发注策略</th>
+                  <th>废弃率</th>
+                  <th>缺货率</th>
+                  <th>废弃量</th>
+                  <th>未满足需求</th>
+                  <th>废弃成本</th>
+                  <th>缺货损失</th>
+                  <th>增量投入</th>
+                  <th>总成本</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (name of ['Rule', 'AI']; track name) {
+                  @let r = c.policy[name];
+                  <tr>
+                    <td>
+                      <b>{{ name }}</b>
+                    </td>
+                    <td>{{ pct(r.waste_rate) }}</td>
+                    <td>{{ pct(r.stockout_rate) }}</td>
+                    <td>{{ num(r.waste) }} 件</td>
+                    <td>{{ num(r.lost) }} 件</td>
+                    <td>{{ money(r.waste_cost) }}</td>
+                    <td>{{ money(r.lost_cost) }}</td>
+                    <td>{{ money(name === 'AI' ? c.investment : 0) }}</td>
+                    <td class="em">{{ money(r.total) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="foot">
+            基于同一组合成需求和独立的 FIFO 库存回放。增量投入为所选范围的模拟假设，金额为 0 时不计算 ROI。
+          </p>
+        </article>
+      }
+    }
+    @if (page === 5) {
+      <section class="metrics">
+        @for (j of ['ALL', 'SUCCESS', 'RUNNING', 'FAILED']; track j) {
+          <button class="panel kpi" [class.current]="tab === j" (click)="chooseTab(j)">
+            <span>{{ status[j] || '最近执行' }} · 次</span>
+            <strong>{{ j === 'ALL' ? jobs.length : countJobs(j) }}</strong>
+          </button>
+        }
+      </section>
+      <article class="panel tablePanel">
+        <div class="row">
+          <h2>执行记录</h2>
+          <label class="control"
+            ><select aria-label="任务类型" [(ngModel)]="batchType" (ngModelChange)="index = 0">
+              <option value="">全部任务</option>
+              <option value="dailySalesJob">销售数据导入</option>
+              <option value="orderRecommendationJob">智能发注生成</option></select
+            ><ico name="ChevronDown"
+          /></label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>执行 ID</th>
+                <th>任务名称</th>
+                <th>目标营业日</th>
+                <th>状态</th>
+                <th>处理行数</th>
+                <th>耗时</th>
+                <th>启动时间</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (j of slice(jobList); track j.job_execution_id) {
+                <tr>
+                  <td>#{{ j.job_execution_id }}</td>
+                  <td>{{ jobName(j) }}</td>
+                  <td>{{ j.target_date }}</td>
+                  <td>
+                    <span [class]="'status ' + j.status">{{ status[j.status] }}</span>
+                  </td>
+                  <td>{{ num(j.records_processed) }}</td>
+                  <td>{{ j.duration_ms ?? '—' }} ms</td>
+                  <td>{{ j.started_at.slice(0, 19).replace('T', ' ') }}</td>
+                  <td>
+                    <button class="link" (click)="showJob(j)">详情<ico name="ChevronRight" /></button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="empty">没有匹配的执行记录</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <p class="foot">
+        {{
+          ctx.mode === 'replay' ? '当前为回放快照，显示导出时的执行记录。' : '显示最近 1,000 条记录。'
+        }}发注任务的处理行数指实际新增或更新的行数。
+      </p>
+    }
+    @if ([1, 3, 5].includes(page) && total) {
+      <div class="pager">
+        共 {{ total }} 条
+        <button class="iconBtn" aria-label="上一页" [disabled]="!index" (click)="index = index - 1">
+          <ico name="ChevronLeft" />
+        </button>
+        {{ index + 1 }} / {{ lastPage }}
+        <button
+          aria-label="下一页"
+          class="iconBtn"
+          [disabled]="index + 1 >= lastPage"
+          (click)="index = index + 1"
+        >
+          <ico name="ChevronRight" />
+        </button>
+      </div>
+    }
+  }
+</main>
+@if (dialog) {
+  <div class="veil" (click)="close()"></div>
+  <section class="dialog panel" role="dialog" aria-modal="true" [attr.aria-label]="dialog">
+    <button aria-label="关闭" class="close" (click)="close()"><ico name="X" /></button>
+    @if (dialog === 'source') {
+      <h2>数据源详情</h2>
+      <p>发注与日志 · {{ ctx?.mode === 'replay' ? '本地回放' : 'PostgreSQL' }}</p>
+      @if (ctx?.snapshot) {
+        <p>{{ ctx.snapshot }}<br />审批保存在独立的本地副本中。不会更改原始 CSV 或正式数据库。</p>
+      }
+      <p>销售分区 · {{ ctx?.dates.length }} 天<br />{{ ctx?.dates[0] }} 至 {{ ctx?.dates.at(-1) }}</p>
+      <p>回放评估 · {{ ctx?.period?.first_day }} 至 {{ ctx?.period?.last_day }}</p>
+    }
+    @if (dialog === 'method') {
+      <h2>回放与指标口径</h2>
+      <p>
+        历史预测使用截至
+        {{
+          ctx.period?.trained_through
+        }}
+        的训练数据。两种策略共享每日可见的销售历史、需求序列和初始库存，分别进行到货、FIFO 销售和到期废弃。
+      </p>
+      <p>
+        废弃率 = 废弃件数 ÷（售出 + 废弃件数）<br />缺货率 = 未满足全部需求的门店商品日数 ÷ 总门店商品日数
+      </p>
+      <p>
+        废弃成本 = 废弃件数 × 进价<br />缺货损失 = 未满足需求 × 单位毛利<br />总成本 = 废弃成本 + 缺货损失 +
+        增量投入
+      </p>
+      <p>净节省 = Rule 总成本 − AI 总成本<br />ROI = 净节省 ÷ AI 增量投入。投入为零时无定义。</p>
+    }
+    @if (dialog === 'order' && selectedOrder; as o) {
+      <h2>发注审核</h2>
+      <h3>{{ product(o.product_id).product_name }}</h3>
+      <p>{{ shop(o.store_id) }} · {{ o.order_date }}</p>
+      <div class="facts">
+        <span
+          >规则量<b>{{ o.rule_based_qty }}</b></span
+        ><span
+          >预测销量<b>{{ num(o.ai_predicted_sales) }}</b></span
+        ><span
+          >AI 建议<b>{{ o.ai_recommended_qty }}</b></span
+        >
+      </div>
+      <p>{{ o.llm_reason_jp || '未记录异常波动说明。' }}</p>
+      <label class="row"
+        >最终发注量（件）<input
+          type="number"
+          class="qty"
+          min="0"
+          [(ngModel)]="o.qty"
+          [disabled]="o.status !== 'DRAFT' || saving"
+      /></label>
+      @if (o.status === 'DRAFT') {
+        <div class="actions">
+          <button class="secondary" [disabled]="saving" (click)="submit([o], 'save')">保存草稿</button>
+          <button class="primary" [disabled]="saving" (click)="submit([o], 'approve')">
+            <ico name="Check" />批准发注
+          </button>
+        </div>
+      } @else {
+        <span class="status APPROVED">已批准</span>
+      }
+    }
+    @if (dialog === 'batch') {
+      <h2>批量批准</h2>
+      <p>
+        将批准 {{ day }} 的
+        {{ selected.length }} 条发注建议，包含其他分页中选中的商品。批准后发注数量将锁定。
+      </p>
+      <div class="actions">
+        <button class="secondary" (click)="close()">取消</button
+        ><button class="primary" [disabled]="saving" (click)="submit(selected, 'approve')">确认批准</button>
+      </div>
+    }
+    @if (dialog === 'job' && job; as j) {
+      <h2>执行详情 #{{ j.job_execution_id }}</h2>
+      <h3>{{ jobName(j) }}</h3>
+      <p>{{ j.job_name }} · {{ status[j.status] }}</p>
+      <p>
+        目标营业日　{{ j.target_date }}<br />启动时间　{{ j.started_at.slice(0, 19).replace('T', ' ')
+        }}<br />处理行数　{{ j.records_processed }}<br />执行耗时　{{ j.duration_ms ?? '—' }} ms
+      </p>
+      @if (j.error_message) {
+        <pre>{{ j.error_message }}</pre>
+      }
+    }
+  </section>
+}
+@if (toast) {
+  <div role="status" class="toast">{{ toast }}</div>
+}

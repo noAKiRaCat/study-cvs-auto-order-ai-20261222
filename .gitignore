@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+data/
+batch/target/
+**/.idea/
+*.iml
+console/node_modules/
+console/dist/
+console/.angular/
+console/test-results/
