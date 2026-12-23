@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 756" width="1000" height="756" role="img" aria-label="Java 和 Python 一次联调时序">
+<title>一次发注请求按时间从上到下阅读</title>
+<defs>
+<marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#2c6862" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="756" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif" fill="#173a3c">
+<text x="36" y="45" font-size="26" font-weight="700">05   /   从一次 HTTP 请求到 300 条发注草稿</text>
+<text x="36" y="78" font-size="17">从上往下读。实线表示调用，虚线表示返回。预测请求在数据库写入事务外执行。</text>
+<path d="M117 161 V714" stroke="#a2beb7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="17" y="108" width="200" height="53" rx="10" fill="#136c5e"/>
+<text x="117" y="141" font-weight="600" font-size="19" text-anchor="middle" fill="white">Spring Batch</text>
+<path d="M372 161 V714" stroke="#a2beb7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="272" y="108" width="200" height="53" rx="10" fill="#224b83"/>
+<text x="372" y="141" font-weight="600" font-size="19" text-anchor="middle" fill="white">FastAPI</text>
+<path d="M627 161 V714" stroke="#a2beb7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="527" y="108" width="200" height="53" rx="10" fill="#61419f"/>
+<text x="627" y="141" font-weight="600" font-size="19" text-anchor="middle" fill="white">DuckDB + 模型</text>
+<path d="M882 161 V714" stroke="#a2beb7" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="782" y="108" width="200" height="53" rx="10" fill="#224b83"/>
+<text x="882" y="141" font-weight="600" font-size="19" text-anchor="middle" fill="white">PostgreSQL</text>
+<path d="M117 211 H882" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="499.5" y="200" text-anchor="middle" font-size="17">①  取 T 日会话锁，记录 RUNNING</text>
+<path d="M117 266 H372" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="244.5" y="255" text-anchor="middle" font-size="17">②  POST /predict · T</text>
+<path d="M372 321 H627" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="499.5" y="310" text-anchor="middle" font-size="17">③  查特征、选模型</text>
+<path d="M627 376 H372" stroke="#2c6862" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<text x="499.5" y="365" text-anchor="middle" font-size="17">④  预测值与异常标志</text>
+<path d="M372 431 H117" stroke="#2c6862" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<text x="244.5" y="420" text-anchor="middle" font-size="17">⑤  T+1 预测和解释</text>
+<path d="M117 486 H882" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="499.5" y="475" text-anchor="middle" font-size="17">⑥  开启发布事务，查询 T−6 至 T 的历史及商品保质期</text>
+<path d="M882 541 H117" stroke="#2c6862" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<text x="499.5" y="530" text-anchor="middle" font-size="17">⑦  返回店品全集、七日均值、波动与结余</text>
+<path d="M117 596 H882" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="499.5" y="585" text-anchor="middle" font-size="17">⑧  核对预测，计算两种建议量，批量 UPSERT 草稿</text>
+<path d="M882 651 H117" stroke="#2c6862" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#arr)"/>
+<text x="499.5" y="640" text-anchor="middle" font-size="17">⑨  提交成功并返回实际变更行数</text>
+<path d="M117 706 H882" stroke="#2c6862" stroke-width="2"  marker-end="url(#arr)"/>
+<text x="499.5" y="695" text-anchor="middle" font-size="17">⑩  更新业务日志，结束后释放会话锁</text>
+<rect x="659" y="236" width="191" height="113" fill="#fff0d5" rx="12"/>
+<g fill="#845216" text-anchor="middle" font-size="16">
+<text x="755" y="271">可选 Ollama</text>
+<text x="755" y="296">仅改写异常提示</text>
+<text x="755" y="321">不可用则保留模板</text>
+</g>
+</g>
+</svg>

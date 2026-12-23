@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiseFlow · 便利店智能发注学习手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#233c42;font:16px/1.92 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a,button{color:#006951;font:inherit;cursor:pointer;text-decoration:none;border:none;background:none;padding:0;text-align:left}
+a:hover,button:hover{text-decoration:underline}button.src{font-family:Consolas,"Microsoft YaHei",sans-serif;font-weight:600}
+aside{background:#f2f7f5;position:fixed;inset:0 auto 0 0;width:265px;padding:30px 22px;overflow:auto;border-right:1px solid #dfebe5}
+.brand{font-size:23px;font-weight:800;color:#133d36;letter-spacing:-.6px;display:flex;align-items:center;gap:12px}.brand svg{width:37px}
+aside p{font-size:13px;letter-spacing:.08em;color:#4a685e;margin:8px 0 23px}
+nav a{display:flex;gap:13px;align-items:center;padding:6px 11px;color:#36524d;border-radius:7px;font-size:15px;margin:3px 0}
+nav a:hover{background:#e2ede8;text-decoration:none}nav a.active{background:#096d57;color:#fff;font-weight:bold}nav span{font:13px Consolas,monospace;opacity:.8}
+aside small{color:#486860;display:block;border-top:1px solid #d3e3dc;padding-top:15px;margin:22px 5px}main{margin-left:265px;padding:46px clamp(28px,5vw,100px) 80px}
+article{max-width:965px;margin:auto;display:none}article.active{display:block}header{font-size:13px;font-weight:700;letter-spacing:.08em;color:#04735b}
+h1,h2,h3{color:#153639;line-height:1.45}h1{font-size:clamp(27px,3vw,39px);letter-spacing:-.035em;margin:13px 0 20px}h1+p{font-size:18px;color:#365558}
+h2{font-size:24px;letter-spacing:-.015em;margin:42px 0 18px;padding-top:20px;border-top:1px solid #e0eae8}p{margin:15px 0}li{margin:9px 0}li::marker{color:#09926c}ul{padding-left:22px}strong{color:#133937}
+figure{margin:30px 0 10px}figure button,figure img{width:100%;display:block;cursor:zoom-in}figcaption{font-size:13px;text-align:center;color:#506962;margin:7px 0}
+blockquote,#demo{margin:24px 0;background:#eff8f3;border-left:4px solid #098163;padding:16px 21px;border-radius:0 10px 10px 0}
+code,pre,.line{font: .92em/1.7 Consolas,"Microsoft YaHei",monospace}code{background:#edf2f5;color:#284f71;padding:2px 5px;border-radius:4px}
+pre{background:#162e34;padding:18px 22px;border-radius:12px;overflow:auto}pre code{font-size:15px;color:#ebfaf8;background:none;padding:0}pre small{color:#86dfb8;display:block;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.table{border:1px solid #dce8e3;border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.7}
+th,td{padding:11px 15px;text-align:left;vertical-align:top}th{background:#ecf4f1;color:#21594a}td{border-top:1px solid #e4ede9}td:first-child{min-width:138px;color:#1a4643}tr:nth-child(odd) td{background:#fafcfb}
+footer{margin-top:42px;padding-top:20px;border-top:1px solid #dae5df;display:flex;flex-wrap:wrap;gap:12px;font-weight:600}footer a:last-child{margin-left:auto}
+input{display:block;width:100%;font:inherit;font-size:15px;border:1px solid #b8cec6;padding:6px 10px;border-radius:8px;color:#183e36;background:white}
+#query{margin:0 0 18px}#hits{max-height:45vh;overflow:auto;margin:0 -4px}#hits a{display:block;font-size:14px;line-height:1.55;border-bottom:1px solid #d1e1dc;padding:10px 5px}#hits b{display:block}#hits span{color:#395850;font-size:13px}mark{background:#fff0bc}
+dialog{border:0;color:inherit;border-radius:14px;max-width:96vw;width:1250px;padding:0;max-height:93vh}dialog::backdrop{background:#102c32aa}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:#eaf4ef;font-size:14px;gap:12px}.bar button{white-space:nowrap;font-weight:bold}
+#detail{max-height:76vh;overflow:auto;padding:15px}#detail img{width:100%;display:block;min-width:900px}
+.line{display:block;white-space:pre;color:#223d48;min-width:100%;width:max-content;font-size:14px}.line i{display:inline-block;text-align:right;width:48px;padding-right:10px;margin-right:16px;border-right:1px solid #dce5e3;color:#687c7e;user-select:none;font-style:normal}.target{background:#fff1c1}
+#demo h3{margin:0}#demo button{float:right;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}#calc{line-height:1.8;margin:14px 0}#calc b{color:#00684c}#demo small{color:#516b63}
+#menu{display:none}.found{outline:3px solid #e4b954;outline-offset:2px}
+@media(max-width:850px){#menu{display:block;position:sticky;top:0;background:#153d38;width:100%;color:white;padding:10px 18px;font-weight:bold;z-index:3}
+aside{display:none;z-index:2;top:50px;width:min(100%,345px);box-shadow:12px 14px 24px #18383528;padding:16px 22px}aside.open{display:block}main{margin:0;padding:20px 17px 52px}h1+p{font-size:16px}h2{font-size:21px}th,td{padding:9px 11px}table{min-width:520px}#demo{padding:13px}.grid{gap:7px}.grid label{font-size:14px}.grid input{padding:6px}#detail{max-height:70vh}}
+@media print{aside,#menu,footer,dialog,#reset{display:none!important}main{margin:0;padding:0}article{display:block;break-before:page}article:first-child{break-before:auto}h2,h3{break-after:avoid}figure,tr,pre{break-inside:avoid}body,table{font-size:11pt}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere;color:#133134;background:white;font-size:10pt}.table{overflow:visible}table{min-width:0}th,td{padding:4px 7px}figure img{max-height:60vh}button.src{color:#163f39}}
+</style></head><body>
+<button id="menu" aria-expanded="false">☰　目录与搜索　 /　MiseFlow</button>
+<aside><a class="brand" href="#c0"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#08745b"/><path fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round" d="M10 17V30H30V17M8 17L11 10H29L32 17Q29 22 26 17Q23 22 20 17Q17 22 14 17Q11 22 8 17ZM16 30V24H22V30"/></svg>MiseFlow</a>
+<p>便利店智能发注 · 源码手册</p><input type="search" id="query" placeholder="搜索章节、术语、文件名" aria-label="搜索手册"><div id="hits"></div><nav>%%NAV%%</nav><small>离线阅读 · 无需启动服务<br>点击源码文件可查看对应行<br>Ctrl + P 可打印整本手册</small></aside>
+<main>%%BODY%%</main>
+<dialog><div class="bar"><b id="caption"></b><button id="dismiss">关闭　×</button></div><div id="detail"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const sources=%%SOURCES%%, figures=%%FIGURES%%;
+const nav=all('nav a'), articles=all('article'), modal=$('dialog'), detail=$('#detail');
+function menu(open){$('aside').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',String(open))}
+$('#menu').onclick=()=>menu(!$('aside').classList.contains('open'));
+function route(){
+ let index=Number(location.hash.match(/^#c(\d+)$/)?.[1])||0;if(!articles[index])index=0;
+ articles.forEach((a,i)=>{a.classList.toggle('active',i===index);nav[i].classList.toggle('active',i===index)});
+ document.title=articles[index].querySelector('h1').textContent+' · MiseFlow';
+ menu(false);window.scrollTo(0,0)
+}
+window.onhashchange=route;route();
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a');if(a&&a.hash===location.hash&&a.hash)route();
+ let b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fig){
+   const im=new Image();im.src='data:image/svg+xml;base64,'+figures[b.dataset.fig];im.alt=b.getAttribute('aria-label')||b.textContent;detail.replaceChildren(im);
+   $('#caption').textContent=b.dataset.fig+'　·　小屏可左右滑动';modal.showModal();detail.scrollTo(0,0)
+ }
+ if(b.dataset.src){
+   let name=b.dataset.src,n=Number(b.dataset.line);$('#caption').textContent=name+'　·　源码快照 L'+n;
+   detail.replaceChildren(...sources[name].map((s,i)=>{const line=document.createElement('div'),no=document.createElement('i');line.className='line'+(i+1===n?' target':'');no.textContent=i+1;line.append(no,s||' ');return line}));
+   modal.showModal();detail.scrollTo(0,Math.max(0,$('.target').offsetTop-detail.offsetTop-90))
+ }
+});
+$('#dismiss').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};
+const blocks=all('article p,article li,article tr,article h1,article h2,article pre,article blockquote');
+$('#query').oninput=e=>{
+ const q=e.target.value.toLowerCase().trim(),hits=$('#hits');hits.replaceChildren();
+ if(!q)return;
+ for(let p of blocks){
+   let t=p.textContent,i=t.toLowerCase().indexOf(q);
+   if(i<0)continue;
+   const a=document.createElement('a'),label=document.createElement('b'),sub=document.createElement('span'),mark=document.createElement('mark');
+   let j=articles.indexOf(p.closest('article'));a.href='#c'+j;label.textContent=nav[j].textContent;mark.textContent=t.slice(i,i+q.length);sub.append(t.slice(Math.max(0,i-18),i),mark,t.slice(i+q.length,i+q.length+28));
+   a.append(label,sub);a.onclick=()=>setTimeout(()=>{p.scrollIntoView({block:'center'});p.classList.add('found');setTimeout(()=>p.classList.remove('found'),2100)},100);hits.append(a);
+   if(hits.childElementCount>=45)break
+ }
+ if(!hits.childElementCount)hits.textContent='没有匹配的内容'
+};
+const inputs=all('#demo input');
+function recalc(){
+ let [d,c,l]=inputs.map(i=>i.valueAsNumber),out=$('#calc');
+ if(inputs.some(i=>!i.validity.valid||!Number.isFinite(i.valueAsNumber))){out.textContent='请填非负数，库存与保质期用整数，保质期至少 1 天。';return}
+ let carry=l===1?0:c,cap=l===1?.05:l===2?.10:.20;
+ out.innerHTML='上限 '+cap*100+'%　·　可结转 '+carry+' 件　·　σ ≈ 7.717<br>';
+ for(let [title,x] of [['Rule',134/7],['AI',d]]){
+   let safety=Math.min(7.716930763468289/2,cap*x),raw=Math.max(0,x+safety-carry),qty=Math.ceil(Math.round(raw*1e9)/1e9);
+   out.innerHTML+='<b>'+title+' 建议 '+qty+' 件</b>　'+x.toFixed(4)+' + '+safety.toFixed(4)+' − '+carry+' → 非负取整 '+qty+'<br>'
+ }
+}
+$('#demo').oninput=recalc;$('#reset').onclick=()=>{inputs.forEach(i=>i.value=i.defaultValue);recalc()};recalc()
+</script></body></html>

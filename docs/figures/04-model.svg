@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 638" width="1000" height="638" role="img" aria-label="训练与在线预测共享特征定义">
+<title>训练与在线预测共享特征定义</title>
+<desc>上两行离线执行，后两行按请求执行。两条路径均限制观测日期，避免提前使用目标日销量。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#527477" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="638" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" text-anchor="start" font-weight="700" font-size="26" fill="#133a3b">04   /   训练与在线预测共享特征定义</text>
+<text x="36" y="78" text-anchor="start" font-weight="400" font-size="17" fill="#496363">上两行离线执行，后两行按请求执行。两条路径均限制观测日期，避免提前使用目标日销量。</text>
+<rect x="31" y="108" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">历史 Parquet + 主数据</text>
+<text x="170" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">训练读取起始日至截止日</text>
+<rect x="361" y="108" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="500" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">DuckDB 滚动计算</text>
+<text x="500" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">只使用截至每个 T 的历史</text>
+<rect x="691" y="108" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">匹配 T+1 实际销量</text>
+<text x="830" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">把已知答案放入标签列</text>
+<rect x="691" y="235" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">时间留出验证</text>
+<text x="830" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">最后 28 天用于评估</text>
+<rect x="361" y="235" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="500" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">全部标签重新拟合</text>
+<text x="500" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">LightGBM  ·  Poisson</text>
+<rect x="31" y="235" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">模型 JSON</text>
+<text x="170" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">列顺序、元信息、树模型</text>
+<rect x="31" y="362" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="170" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">选择模型版本</text>
+<text x="170" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">训练日不晚于请求截止日</text>
+<rect x="361" y="362" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">组装预测矩阵</text>
+<text x="500" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">27 列按白名单排列</text>
+<rect x="691" y="362" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="830" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">最近 30 天历史</text>
+<text x="830" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">同一 SQL + 请求促销计划</text>
+<rect x="31" y="489" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="170" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">Booster.predict</text>
+<text x="170" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">非负销量，保留三位小数</text>
+<rect x="361" y="489" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="500" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">标记异常</text>
+<text x="500" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">对比 7 日均值，按需解释</text>
+<rect x="691" y="489" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="830" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">返回 JSON</text>
+<text x="830" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">每行带店号、商品号和预测</text>
+<path d="M310 148 L357 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 148 L687 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M830 189 L830 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M690 275 L643 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M360 275 L313 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M170 316 L170 358" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M690 402 L643 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M500 443 V465 H250 V485" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M170 443 L170 485" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M310 529 L357 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 529 L687 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 511" width="1000" height="511" role="img" aria-label="店号与商品号串起业务记录">
+<title>店号与商品号串起业务记录</title>
+<desc>上半部分的实线由主表指向引用它的表。下方三张表用于暂存或日志，沿用执行 ID 追踪每次任务。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#527477" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="511" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" text-anchor="start" font-weight="700" font-size="26" fill="#133a3b">02   /   店号与商品号串起业务记录</text>
+<text x="36" y="78" text-anchor="start" font-weight="400" font-size="17" fill="#496363">上半部分的实线由主表指向引用它的表。下方三张表用于暂存或日志，沿用执行 ID 追踪每次任务。</text>
+<rect x="31" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="170" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">m_store</text>
+<text x="170" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键 store_id  ·  10 家</text>
+<rect x="691" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="830" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">m_product</text>
+<text x="830" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键 product_id  ·  30 种</text>
+<rect x="31" y="235" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">t_daily_sales</text>
+<text x="170" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键  营业日 + 店号 + 商品号</text>
+<rect x="691" y="235" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="830" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">t_order_recommendation</text>
+<text x="830" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键  目标日 + 店号 + 商品号</text>
+<rect x="31" y="362" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="170" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">t_sales_stage</text>
+<text x="170" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键  执行 ID + 店号 + 商品号</text>
+<rect x="361" y="362" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="500" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">t_batch_job_log</text>
+<text x="500" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">主键  job_execution_id</text>
+<rect x="691" y="362" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">Spring Batch 元数据</text>
+<text x="830" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">BATCH_JOB_EXECUTION 等</text>
+<path d="M170 189 L170 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="182" y="216" text-anchor="start" font-weight="600" font-size="15" fill="#486269">店号</text>
+<path d="M830 189 L830 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="842" y="216" text-anchor="start" font-weight="600" font-size="15" fill="#486269">商品号</text>
+<path d="M690 402 L643 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="666.5" y="393" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">监听</text>
+<text x="500" y="142" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">每条销售或建议</text>
+<text x="500" y="166" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">都属于一家店的一种商品</text>
+<text x="500" y="294" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">同店同品，业务日期差一天</text>
+<text x="170" y="346" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">暂存成功后发布到销售表</text>
+<path d="M307 177 L360 207 H656 L690 247" marker-end="url(#arrow)" stroke="#527477" stroke-width="2" fill="none"/>
+<path d="M692 177 L645 224 H350 L310 247" marker-end="url(#arrow)" stroke="#527477" stroke-width="2" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 765" width="1000" height="765" role="img" aria-label="两种策略共用需求，分别结转库存">
+<title>两种策略共用需求，分别结转库存</title>
+<desc>先固定预测，再读取模拟真值。两条路径从相同库存批次出发，各自卖出、废弃并留下结余。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#527477" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="765" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" text-anchor="start" font-weight="700" font-size="26" fill="#133a3b">07   /   两种策略共用需求，分别结转库存</text>
+<text x="36" y="78" text-anchor="start" font-weight="400" font-size="17" fill="#496363">先固定预测，再读取模拟真值。两条路径从相同库存批次出发，各自卖出、废弃并留下结余。</text>
+<rect x="31" y="108" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">历史特征快照</text>
+<text x="170" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">共同的已观测历史</text>
+<rect x="361" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">按日期留出 90 天</text>
+<text x="500" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">模型仅用更早标签拟合</text>
+<rect x="691" y="108" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">两种销量估计</text>
+<text x="830" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">七日均值与模型预测</text>
+<rect x="691" y="235" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="830" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">预测固定后核对真值</text>
+<text x="830" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">demand.csv 与销售核对</text>
+<rect x="361" y="235" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">恢复期初库存批次</text>
+<text x="500" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">模拟至留出期的前一天</text>
+<rect x="361" y="362" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">复制队列并逐日运行</text>
+<text x="500" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">同日各店品使用相同需求</text>
+<rect x="31" y="362" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">Rule 路径</text>
+<text x="170" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">七日均值 + 缓冲 − 自有结余</text>
+<rect x="31" y="489" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">Rule 结果</text>
+<text x="170" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">FIFO 销售、废弃和缺货</text>
+<rect x="691" y="362" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">AI 路径</text>
+<text x="830" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">模型预测 + 缓冲 − 自有结余</text>
+<rect x="691" y="489" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="830" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">AI 结果</text>
+<text x="830" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">FIFO 销售、废弃和缺货</text>
+<rect x="361" y="489" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="500" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">backtest.parquet</text>
+<text x="500" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">90 × 300 × 2 行</text>
+<rect x="361" y="616" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="650" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">按门店与日期汇总</text>
+<text x="500" y="677" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">增量投入、净节省和 ROI</text>
+<path d="M310 148 L357 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 148 L687 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M830 189 L830 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M690 275 L643 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M500 316 L500 358" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M360 402 L313 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 402 L687 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M170 443 L170 485" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M830 443 L830 485" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M310 529 L357 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M690 529 L643 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M500 570 L500 612" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="170" y="266" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">同一套安全库存规则</text>
+<text x="170" y="293" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">同一份历史观测特征</text>
+<text x="170" y="652" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">看板筛选回放尾段</text>
+<text x="830" y="652" text-anchor="middle" font-weight="500" font-size="16" fill="#476462">各策略独立结转至次日</text>
+</g>
+</svg>

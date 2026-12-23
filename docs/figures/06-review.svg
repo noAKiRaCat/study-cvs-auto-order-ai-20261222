@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 511" width="1000" height="511" role="img" aria-label="保存、批准与并发保护">
+<title>保存、批准与并发保护</title>
+<desc>未提交的输入只留在当前网页。每次提交使用同一事务，任何一行发生冲突就撤销整批。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#527477" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="511" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" text-anchor="start" font-weight="700" font-size="26" fill="#133a3b">06   /   保存、批准与并发保护</text>
+<text x="36" y="78" text-anchor="start" font-weight="400" font-size="17" fill="#496363">未提交的输入只留在当前网页。每次提交使用同一事务，任何一行发生冲突就撤销整批。</text>
+<rect x="31" y="108" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">GET /manage/orders</text>
+<text x="170" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">响应包含行内容与 version</text>
+<rect x="361" y="108" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="500" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">编辑 qty</text>
+<text x="500" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">人工值优先，允许 0 件</text>
+<rect x="691" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="830" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">POST /manage/orders</text>
+<text x="830" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">action、店品、数量、版本</text>
+<rect x="31" y="235" width="278" height="80" rx="12" fill="#ffebe6" stroke="#a8412e" stroke-opacity=".35"/>
+<text x="170" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#a8412e">409 版本冲突</text>
+<text x="170" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">整批回滚，刷新后重新核对</text>
+<rect x="361" y="235" width="278" height="80" rx="12" fill="#f2ecff" stroke="#6744a4" stroke-opacity=".35"/>
+<text x="500" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#6744a4">仍为原版本草稿？</text>
+<text x="500" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">按店品排序，加锁逐行检查</text>
+<rect x="691" y="235" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="830" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">请求校验</text>
+<text x="830" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">1～500 条，不重复，非负整数</text>
+<rect x="31" y="362" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">保存后仍为 DRAFT</text>
+<text x="170" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">保留人工量，可再次修改</text>
+<rect x="361" y="362" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">更新 human_final_qty</text>
+<text x="500" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">按 action 选择状态并提交</text>
+<rect x="691" y="362" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="830" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">批准后 APPROVED</text>
+<text x="830" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">发注重跑不覆盖本行</text>
+<path d="M310 148 L357 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 148 L687 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M830 189 L830 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M690 275 L643 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M360 275 L313 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="336.5" y="266" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">否</text>
+<path d="M500 316 L500 358" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="512" y="343" text-anchor="start" font-weight="600" font-size="15" fill="#486269">全部通过</text>
+<path d="M360 402 L313 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="336.5" y="393" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">保存</text>
+<path d="M640 402 L687 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="663.5" y="393" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">批准</text>
+<path d="M170 234 L170 192" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="182" y="219" text-anchor="start" font-weight="600" font-size="15" fill="#486269">刷新</text>
+</g>
+</svg>

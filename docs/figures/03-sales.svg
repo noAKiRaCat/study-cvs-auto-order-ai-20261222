@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 638" width="1000" height="638" role="img" aria-label="整日发布与分批暂存">
+<title>整日发布与分批暂存</title>
+<desc>每个销售日单独加锁。红色为需要处理的异常，具体错误可从日志和拒绝文件查找。</desc>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path fill="#527477" d="M0 0 L8 4 L0 8Z"/>
+</marker>
+</defs>
+<rect width="1000" height="638" rx="20" fill="#f6f9f8"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<text x="36" y="45" text-anchor="start" font-weight="700" font-size="26" fill="#133a3b">03   /   整日发布与分批暂存</text>
+<text x="36" y="78" text-anchor="start" font-weight="400" font-size="17" fill="#496363">每个销售日单独加锁。红色为需要处理的异常，具体错误可从日志和拒绝文件查找。</text>
+<rect x="31" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="170" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">读取 13 列</text>
+<text x="170" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">salesReader  ·  严格检查表头</text>
+<rect x="361" y="108" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">逐行解析与校验</text>
+<text x="500" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">SaleProcessor.process</text>
+<rect x="691" y="108" width="278" height="80" rx="12" fill="#ffebe6" stroke="#a8412e" stroke-opacity=".35"/>
+<text x="830" y="142" text-anchor="middle" font-weight="700" font-size="19" fill="#a8412e">拒绝文件</text>
+<text x="830" y="169" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">InvalidSale 记录原因与行号</text>
+<rect x="31" y="235" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">暂存 t_sales_stage</text>
+<text x="170" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">正常 100 行提交一批</text>
+<rect x="361" y="235" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">写入有效记录</text>
+<text x="500" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">stageWriter  ·  JDBC</text>
+<rect x="691" y="235" width="278" height="80" rx="12" fill="#ffebe6" stroke="#a8412e" stroke-opacity=".35"/>
+<text x="830" y="269" text-anchor="middle" font-weight="700" font-size="19" fill="#a8412e">跳过错误继续检查</text>
+<text x="830" y="296" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">存在拒绝行就不能发布</text>
+<rect x="31" y="362" width="278" height="80" rx="12" fill="#fff3d7" stroke="#875911" stroke-opacity=".35"/>
+<text x="170" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#875911">整日检查 publishSales</text>
+<text x="170" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">无跳过且全部店品齐全？</text>
+<rect x="361" y="362" width="278" height="80" rx="12" fill="#ffebe6" stroke="#a8412e" stroke-opacity=".35"/>
+<text x="500" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#a8412e">终止发布</text>
+<text x="500" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">保留此前正式版本</text>
+<rect x="691" y="362" width="278" height="80" rx="12" fill="#ffebe6" stroke="#a8412e" stroke-opacity=".35"/>
+<text x="830" y="396" text-anchor="middle" font-weight="700" font-size="19" fill="#a8412e">运行日志 FAILED</text>
+<text x="830" y="423" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">修复源文件后重跑</text>
+<rect x="31" y="489" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="170" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">事务提交销售表</text>
+<text x="170" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">同日同店同品更新原行</text>
+<rect x="361" y="489" width="278" height="80" rx="12" fill="#e0f5eb" stroke="#08765f" stroke-opacity=".35"/>
+<text x="500" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#08765f">archiveSales</text>
+<text x="500" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">DuckDB 写临时文件再替换</text>
+<rect x="691" y="489" width="278" height="80" rx="12" fill="#e8f0ff" stroke="#295b9e" stroke-opacity=".35"/>
+<text x="830" y="523" text-anchor="middle" font-weight="700" font-size="19" fill="#295b9e">运行日志 SUCCESS</text>
+<text x="830" y="550" text-anchor="middle" font-weight="500" font-size="16" fill="#324b52">当天仅一份 sales.parquet</text>
+<path d="M310 148 L357 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 148 L687 148" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="663.5" y="139" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">错误</text>
+<path d="M830 189 L830 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M500 189 L500 231" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="512" y="216" text-anchor="start" font-weight="600" font-size="15" fill="#486269">通过</text>
+<path d="M360 275 L313 275" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M170 316 L170 358" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="182" y="343" text-anchor="start" font-weight="600" font-size="15" fill="#486269">本轮暂存</text>
+<path d="M310 402 L357 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="333.5" y="393" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">失败</text>
+<path d="M640 402 L687 402" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M170 443 L170 485" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="182" y="470" text-anchor="start" font-weight="600" font-size="15" fill="#486269">通过</text>
+<path d="M310 529 L357 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<path d="M640 529 L687 529" stroke="#527477" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="663.5" y="520" text-anchor="middle" font-weight="600" font-size="15" fill="#486269">成功</text>
+<path d="M830 316 V334 H500 V358" stroke="#a8412e" stroke-dasharray="5 3" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="665" y="352" text-anchor="middle" font-size="15" fill="#a8412e">整日检查发现跳过行</text>
+<path d="M500 489 V466 H830 V446" stroke="#a8412e" stroke-dasharray="5 3" stroke-width="2" marker-end="url(#arrow)" fill="none"/>
+<text x="665" y="460" text-anchor="middle" font-size="15" fill="#a8412e">归档失败，销售已提交</text>
+</g>
+</svg>
